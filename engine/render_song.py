@@ -285,7 +285,7 @@ def main_linear(a):
     root = remix4.CACHE; chk = f"{root}/check-themes"; allerr = []
     for sl, t, name, sn in lin_groups(d):              # the note checks, section by section
         p = write_group(chk, f"lin-{sl}", t); _, _, res, _ = R3.load(p)
-        allerr += [f"{name}: {e}" for e in res["errors"]]
+        allerr += [e.replace(sn, name, 1) if e.startswith(sn) else f"{name}: {e}" for e in res["errors"]]
     if allerr: print(json.dumps(allerr, indent=1), file=sys.stderr); sys.exit("render_song: the notes have errors (above)")
     mixp = f"{run}/mix.json"; mix = json.load(open(mixp)) if os.path.exists(mixp) else {}
     try:

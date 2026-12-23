@@ -132,7 +132,7 @@ def render(name, loops, solos):
     except OSError: die("this song is already rendering")
     if check(name, loops): die("fix the errors above, then render again")
     new_, out, prev = (os.path.join(d, x) for x in ("out-new", "out", "out-prev")); shutil.rmtree(new_, ignore_errors=True); os.makedirs(new_); t0 = time.time()
-    print("rendering: about half a minute to a minute for each new bar; what you didn't change comes from the cache", flush=True)
+    print("rendering: a few seconds to a minute for each new bar, depending on the computer; what you didn't change comes from the cache", flush=True)
     log = os.path.join(d, "render.log"); rc = engine([d, new_] + ([] if loops else ["--linear"]) + (["--solos"] + ([solos] if solos is not True else []) if solos else []), log)
     if rc: shutil.rmtree(new_, ignore_errors=True); print(open(log).read()[-2500:]); die(f"the render failed; the whole log is {log}")
     shutil.rmtree(prev, ignore_errors=True)

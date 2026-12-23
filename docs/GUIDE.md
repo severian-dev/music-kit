@@ -10,7 +10,7 @@
 An AI assistant that can run commands works well here. Give it this folder, ask it to read `docs/SPEC.md` and `docs/GUIDE.md`, and describe the song you want. Then tell it what you hear.
 
 ## How long a render takes
-- About half a minute to a minute for each new bar. A 60-bar song takes 30 to 60 minutes the first time.
+- A few seconds to a minute for each new bar, depending on the computer and on how much plays at once. A 60-bar song takes a few minutes on a fast desktop and up to an hour on an old one.
 - Every section is cached on its own. After a change to one section's notes, only that section is played and mixed again. After a change under one section of `mix.json`, only its mix is.
 - A change to `mix.json`'s top-level fields mixes every section again, but doesn't play the notes again.
 - A render can use up to 9 GB of memory. The cache grows; `./kit clean` empties it.

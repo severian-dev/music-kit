@@ -118,11 +118,11 @@ def section(s, name, bpb, errs, opening=False):
             if part not in RANGE: raise ValueError(f"unknown part {part!r}")
             m = midi(p); lo_, hi_ = map(midi, RANGE[part])
             if not lo_ <= m <= hi_: raise ValueError(f"{p} outside {part}'s range {RANGE[part][0]} to {RANGE[part][1]}")
-            if not (isinstance(bar, int) and 1 <= bar <= nb): raise ValueError(f"bar {bar}")
-            if not 1 <= float(beat) < bpb + 1: raise ValueError(f"beat {beat}")
-            if not 0 < float(beats) <= 32: raise ValueError(f"beats {beats}")
+            if not (isinstance(bar, int) and 1 <= bar <= nb): raise ValueError(f"bar {bar} (the section has {nb})")
+            if not 1 <= float(beat) < bpb + 1: raise ValueError(f"beat {beat} (from 1 to under {bpb + 1})")
+            if not 0 < float(beats) <= 32: raise ValueError(f"beats {beats} (more than 0, up to 32)")
             vel = 0.8 if vel is None else float(vel); shape = shape or "flat"; art = art or "legato"
-            if not 0.05 <= vel <= 1: raise ValueError(f"vel {vel}")
+            if not 0.05 <= vel <= 1: raise ValueError(f"vel {vel} (0.05 to 1)")
             if part == "vox":
                 if vox_error(m, art, shape): raise ValueError(vox_error(m, art, shape))
             elif shape not in SHAPES or art not in ARTS | VOICE_ARTS.get(part, set()): raise ValueError(f"shape/art {shape}/{art}")
@@ -135,7 +135,7 @@ def section(s, name, bpb, errs, opening=False):
                 if part not in PATCH_TAKES: raise ValueError(f"a patch on {part} (only {', '.join(PATCH_TAKES)} take one per note)")
             t = (part, m, (bar - 1) * bpb + float(beat) - 1, float(beats), vel, shape, art)
             out.append(Note(t, pt) if pt is not None else t)
-        except (ValueError, TypeError) as e: errs.append(f"{name}: note {i}: {e}")
+        except (ValueError, TypeError) as e: errs.append(f"{name}: note {i + 1} ({part}, bar {bar}, beat {beat}): {e}")
     for i, (h, bar, beat, vel) in enumerate(drums):
         try:
             if h not in HITS: raise ValueError(f"unknown hit {h!r}")
@@ -143,7 +143,7 @@ def section(s, name, bpb, errs, opening=False):
             v = 0.8 if vel is None else float(vel)
             if not 0.05 <= v <= 1: raise ValueError(f"vel {v}")
             dr.append((h, (bar - 1) * bpb + float(beat) - 1, v))
-        except (ValueError, TypeError) as e: errs.append(f"{name}: drum {i}: {e}")
+        except (ValueError, TypeError) as e: errs.append(f"{name}: drum {i + 1} ({h}, bar {bar}, beat {beat}): {e}")
     if s.get("kit", "standard") not in KITS: errs.append(f"{name}: kit {s.get('kit')!r} (one of {', '.join(KITS)})")
     return out, dr, nb
 
