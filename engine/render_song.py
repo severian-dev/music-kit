@@ -50,7 +50,7 @@ def edge_db(y, a, w):
 # ---------------------------------------------------------------- stem groups and caches
 HEAD_SKIP = ("opening", "loops", "title")      # header fields the stems don't use
 CODE_FILES = ("mix4.py", "mix5.py", "fx5.py", "fx5dsp.so", "play_theme4.py", "sets4.py")   # bump PRE_VERSION when this file changes how a section is mixed
-PRE_VERSION = 1
+PRE_VERSION = 2
 MOVE_FADE_BEATS = 1.0                                   # a move between sizes: the old loop fades over one beat at the bar line
 RATE = {"cut": 40.0, "mix": 40.0, "master": 4.0}        # seconds a bar (the master: a bar a pass) until measured; under load 60 a mix took 51
 
@@ -322,7 +322,7 @@ def main_linear(a):
             clk.ok("mix", m["bars"], f"mixing {name}"); tc = time.time()
             with sets4.use(setname):
                 parts, hits = remix4.load_stems(dc, meta, only=[sn])[sn]
-                sm = mix5.SectionMix(mix, sn, None, bar, bpm, scale=g0, detail=detail)
+                sm = mix5.SectionMix(mix, sn, None, bar, bpm, scale=g0, detail=True)
                 y = sm(parts, hits, P4.kit_bus, m.get("kit_send", 0.0))
             del parts, hits
             tot = 10 * np.log10(np.mean(y[:m["bars"] * bar] ** 2) + 1e-20)
@@ -468,7 +468,7 @@ def main():
             clk.ok("mix", m["bars"], f"mixing {wn}"); tc = time.time()
             with sets4.use(setname):
                 parts, hits = remix4.load_stems(dc, meta, only=[sn])[sn]
-                sm = mix5.SectionMix(mix, wn, L, bar, bpm, scale=g0, detail=detail)
+                sm = mix5.SectionMix(mix, wn, L, bar, bpm, scale=g0, detail=True)
                 y = sm(parts, hits, P4.kit_bus, m.get("kit_send", 0.0))
             del parts, hits
             tot = 10 * np.log10(np.mean(y ** 2) + 1e-20)

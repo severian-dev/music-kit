@@ -49,6 +49,7 @@ Get size from the arrangement, not from pushing the limiter.
 - **Transitions are events.** A riser, a reverse swell or a pickup into the next section, and a hit on its first beat.
 
 ## When something goes wrong
+- Songs sound the same on Ubuntu 22.04, 24.04 and 26.04, with one exception: on the newer two, the rhythm guitar (`rgtr`) can sit up to 2.5 dB quieter when it's palm-muted. If you miss it, raise it in `levels`.
 - `./kit doctor` says what's missing.
 - A failed render prints the end of its log; the whole log is `render.log` in the song's folder.
 - If a render dies without an error message, the computer ran out of memory. On Windows, WSL gets half the PC's memory unless you raise it in `.wslconfig`.
