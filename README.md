@@ -5,14 +5,14 @@ Write a song as text files and hear it played by an orchestra, a rock band and s
 It suits people who like writing scripts, and people who want an AI assistant to write notes they can listen to and correct.
 
 ## What you need
-- Linux on a 64-bit Intel or AMD computer: Ubuntu 22.04 or later, or Windows with WSL and Ubuntu.
+- Linux on a 64-bit Intel or AMD computer, or Windows with WSL. Tested on Ubuntu 22.04, 24.04 and 26.04.
 - 16 GB of memory.
 - About 20 GB of free disk: 9 for the sounds, the rest for the cache.
 - A GitHub account that can see this repository.
 
 ## Install
 ```
-sudo apt install fluidsynth ffmpeg gcc lv2file guitarix-lv2 musescore-general-soundfont zstd python3-venv gh
+sudo apt install fluidsynth ffmpeg gcc libc6-dev lv2file guitarix-lv2 musescore-general-soundfont zstd python3-venv gh
 gh auth login
 gh repo clone severian-dev/music-kit
 cd music-kit

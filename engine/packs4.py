@@ -483,7 +483,16 @@ def widen(x, side_db, max_gain_db=12.0):
     return np.stack([m + s, m - s], 1)
 
 
+def lead_preamp(x):
+    """Guitarix's JCM800 preamp as the lead chain sets it (gain 0, half dry): there it is a fixed filter, kept here as its impulse
+    response (measured on Guitarix 0.42.1, equal to -145 dB). Later versions play the same setting 24 dB louder, which would throw off
+    the lead guitar's level match."""
+    from scipy.signal import fftconvolve
+    return fftconvolve(np.asarray(x, float), np.load(os.path.join(HERE, "lead-preamp-ir.npy")))[:len(x)]
+
+
 def lv2(x, uri, params, tag):
+    if uri.endswith("#_jcm800pre_"): return lead_preamp(x)
     import soundfile as sf
     a = f"{TMP}/{tag}-{os.getpid()}-{threading.get_ident()}-in.wav"; b = a[:-6] + "out.wav"; sf.write(a, x, SR, subtype="FLOAT")
     cmd = ["lv2file", "-i", a, "-o", b, "--ignore-clipping"] + sum((["-p", f"{k}:{v}"] for k, v in params.items()), []) + [uri]

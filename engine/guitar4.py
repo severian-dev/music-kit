@@ -126,6 +126,16 @@ def ttl_ports(ttl):
     return out
 
 
+def ttl_defaults(ttl):
+    """{port index: default} for the plugin's control inputs (every one must be connected, or the plugin reads a null pointer)"""
+    import re
+    s = open(ttl).read(); out = {}
+    for b in re.split(r"\]\s*,\s*\[|\]\s*\.", s):
+        i = re.search(r"lv2:index\s+(\d+)", b); d = re.search(r"lv2:default\s+([-\d.eE]+)", b)
+        if i and d and "lv2:InputPort" in b and "lv2:ControlPort" in b: out[int(i.group(1))] = float(d.group(1))
+    return out
+
+
 def gxhost(x, plugin, params, tag):
     """mono float -> mono float through gxhost (2 s of silence pre-rolled inside, so the convolvers are loaded)"""
     import subprocess
@@ -135,6 +145,7 @@ def gxhost(x, plugin, params, tag):
     os.makedirs(K.TMP, exist_ok=True); np.asarray(x, np.float32).tofile(a)
     args = [GXHOST, so, uri, a, b, str(p["in"]), str(p["out"]), f"a{p['control']}", f"n{p['notify']}", f"d{p['SCHEDULE']}", f"{p['BYPASS']}=1"]
     args += [f"{p[k]}={v}" for k, v in params.items()]
+    given = {p[k] for k in params} | {p["BYPASS"]}; args += [f"{i}={v}" for i, v in ttl_defaults(ttl).items() if i not in given]  # newer Guitarix has more controls
     subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     y = np.fromfile(b, np.float32).astype(np.float64); os.remove(a); os.remove(b); return y
 

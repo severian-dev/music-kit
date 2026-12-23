@@ -15,7 +15,7 @@ A song is a folder; give its path or its name under songs/. docs/GUIDE.md explai
 import fcntl, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 
 K = os.path.dirname(os.path.realpath(__file__)); PACKS = os.path.join(K, "packs"); CACHE = os.path.join(K, ".cache"); PY = os.path.join(K, ".venv", "bin", "python")
-NEED = [("fluidsynth", "fluidsynth"), ("ffmpeg", "ffmpeg"), ("gcc", "gcc"), ("lv2file", "lv2file"), ("zstd", "zstd"),
+NEED = [("fluidsynth", "fluidsynth"), ("ffmpeg", "ffmpeg"), ("gcc", "gcc"), ("/usr/include/stdio.h", "libc6-dev"), ("lv2file", "lv2file"), ("zstd", "zstd"),
         ("/usr/share/sounds/sf3/MuseScore_General.sf3", "musescore-general-soundfont"), ("/usr/lib/lv2/gx_amp.lv2/gx_amp.so", "guitarix-lv2")]
 
 
@@ -71,7 +71,8 @@ def fetch(src=None):
         else:
             os.makedirs(dl, exist_ok=True); f = os.path.join(dl, p["file"])
             if not (os.path.exists(f) and os.path.getsize(f) == p["bytes"]):
-                if subprocess.run(["gh", "release", "download", M["release"], "-R", M["repo"], "-p", p["file"], "-D", dl, "--clobber"]).returncode: die("the download failed; run ./kit fetch again to go on from here")
+                if os.path.exists(f): os.remove(f)
+                if subprocess.run(["gh", "release", "download", M["release"], "-R", M["repo"], "-p", p["file"], "-D", dl]).returncode: die("the download failed; run ./kit fetch again to go on from here")
         if sha(f) != p["sha256"]:
             if not src: os.remove(f)
             die(f"{p['file']} doesn't match its checksum; run ./kit fetch again")
