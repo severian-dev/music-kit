@@ -12,7 +12,7 @@
   ./kit clean                     empty the cache (the next render starts from scratch)
 
 A song is a folder; give its path or its name under songs/. docs/GUIDE.md explains the files."""
-import hashlib, json, os, shutil, subprocess, sys, time
+import fcntl, hashlib, json, os, shutil, subprocess, sys, tempfile, time
 
 K = os.path.dirname(os.path.realpath(__file__)); PACKS = os.path.join(K, "packs"); CACHE = os.path.join(K, ".cache"); PY = os.path.join(K, ".venv", "bin", "python")
 NEED = [("fluidsynth", "fluidsynth"), ("ffmpeg", "ffmpeg"), ("gcc", "gcc"), ("lv2file", "lv2file"), ("zstd", "zstd"),
@@ -94,8 +94,10 @@ def doctor():
     print("ready" if ok else "not ready yet"); return ok
 
 
-def env():
-    e = {**os.environ, "P4_MIXCACHE": os.path.join(CACHE, "songs"), "P4_TMP": os.path.join(CACHE, "tmp"), "P4_CAL_FROZEN": "1", "KIT_PACKS": PACKS}
+def env(d=None):
+    """the engine's settings; each song folder d keeps its own cache, so two songs can render at once"""
+    own = os.path.basename(d) + "-" + hashlib.sha256(d.encode()).hexdigest()[:8] if d else "none"
+    e = {**os.environ, "P4_MIXCACHE": os.path.join(CACHE, "songs", own), "P4_TMP": os.path.join(CACHE, "tmp"), "P4_CAL_FROZEN": "1", "KIT_PACKS": PACKS}
     os.makedirs(e["P4_MIXCACHE"], exist_ok=True); os.makedirs(e["P4_TMP"], exist_ok=True); return e
 
 
@@ -115,25 +117,28 @@ def new(name):
 def engine(args, log=None):
     cmd = [PY, os.path.join(K, "engine", "render_song.py"), *args]
     if not os.path.exists(PY): die("not set up yet: ./kit setup")
-    if not log: return subprocess.run(cmd, env=env()).returncode
-    with open(log, "w") as f: return subprocess.run(cmd, env=env(), stdout=f, stderr=subprocess.STDOUT).returncode
+    if not log: return subprocess.run(cmd, env=env(args[0])).returncode
+    with open(log, "w") as f: return subprocess.run(cmd, env=env(args[0]), stdout=f, stderr=subprocess.STDOUT).returncode
 
 
 def check(name, loops):
-    d = song(name); t = os.path.join(CACHE, "check"); os.makedirs(t, exist_ok=True)
-    return engine([d, t, "--check"] + ([] if loops else ["--linear"]))
+    d = song(name); os.makedirs(CACHE, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=CACHE, prefix="check-") as t: return engine([d, t, "--check"] + ([] if loops else ["--linear"]))
 
 
 def render(name, loops, solos):
-    d = song(name)
+    d = song(name); lock = open(os.path.join(env(d)["P4_MIXCACHE"], "lock"), "w")
+    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError: die("this song is already rendering")
     if check(name, loops): die("fix the errors above, then render again")
     new_, out, prev = (os.path.join(d, x) for x in ("out-new", "out", "out-prev")); shutil.rmtree(new_, ignore_errors=True); os.makedirs(new_); t0 = time.time()
     print("rendering: about half a minute to a minute for each new bar; what you didn't change comes from the cache", flush=True)
     log = os.path.join(d, "render.log"); rc = engine([d, new_] + ([] if loops else ["--linear"]) + (["--solos"] + ([solos] if solos is not True else []) if solos else []), log)
     if rc: shutil.rmtree(new_, ignore_errors=True); print(open(log).read()[-2500:]); die(f"the render failed; the whole log is {log}")
     shutil.rmtree(prev, ignore_errors=True)
-    if os.path.exists(out): os.replace(out, prev)
-    os.replace(new_, out); print(f"done in {(time.time() - t0) / 60:.1f} minutes: {out}/{'preview.mp3' if loops else 'piece.mp3'} (the render before is in out-prev)")
+    had = os.path.exists(out)
+    if had: os.replace(out, prev)
+    os.replace(new_, out); print(f"done in {(time.time() - t0) / 60:.1f} minutes: {out}/{'preview.mp3' if loops else 'piece.mp3'}" + (" (the render before is in out-prev)" if had else ""))
 
 
 def main():
@@ -151,7 +156,7 @@ def main():
         return fetch(pos[0] if "--from" in rest and pos else None)
     if cmd == "doctor": sys.exit(0 if doctor() else 1)
     if cmd == "clean":
-        for x in ("songs", "tmp", "check", "download"): shutil.rmtree(os.path.join(CACHE, x), ignore_errors=True)
+        for x in ("songs", "tmp", "download"): shutil.rmtree(os.path.join(CACHE, x), ignore_errors=True)
         return print("cache emptied")
     if cmd in ("new", "check", "render") and len(pos) != 1: die(f"./kit {cmd} <song>")
     if cmd == "new": return new(pos[0])

@@ -25,6 +25,7 @@ Each one is passed on with its own licence file, in its folder under `packs/`.
 | DRSKit 1.0 (DrumGizmo), SFZ port by kinwie | https://github.com/sfzinstruments/DrumGizmo.DRSKit | CC BY 4.0 |
 | AVL Drumkits, Red Zeppelin (Glen MacArthur) | http://www.bandshed.net/avldrumkits/ | CC BY-SA; music made with it is exempt |
 | FreePats Electric Guitar FSBS, direct (2022-09-11) | https://github.com/freepats/electric-guitar-FSBS-direct | CC0 1.0 |
+| FreePats Spanish Classical Guitar (2019-06-18) | https://freepats.zenvoid.org | CC0 1.0 |
 | FreePats FSS Steel-String Guitar (Gary Campion, 2020-05-21) | https://freepats.zenvoid.org | GPL 3 or later, with an exception for music made with it |
 | Guitarix cabinet impulse responses | https://github.com/brummer10/guitarix | GPL 2 or later; the source files are in the folder |
 
@@ -35,7 +36,7 @@ Each one is passed on with its own licence file, in its folder under `packs/`.
 
 `packs/core/gaps5/` is built from:
 - University of Iowa Electronic Music Studios, Musical Instrument Samples: Guitar, https://theremin.music.uiowa.edu/MISguitar.html. The page says the recordings "may be downloaded and used for any projects, without restrictions".
-- FreePats Spanish Classical Guitar (2019-06-18) and World Percussion (2020-09-05), https://freepats.zenvoid.org: CC0 1.0
+- FreePats World Percussion (2020-09-05), https://freepats.zenvoid.org: CC0 1.0
 - Gogodze Phu Vol I 1.001 (Karoryfer Samples), https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-i: CC0 1.0
 - Versilian Community Sample Library, https://github.com/sgossner/VCSL: CC0 1.0
 - Big Rusty Drums and VSCO 2 Community Edition, as above

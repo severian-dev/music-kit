@@ -85,11 +85,11 @@
   {
    "name": "guitars",
    "file": "music-kit-guitars.tar.zst",
-   "sha256": "1def6f0b6c3b445e859adad999899201f3f66e9711d5a23ad7045d8778d9b786",
-   "bytes": 94137902,
-   "unpacked_bytes": 105309376,
-   "files": 195,
-   "what": "FreePats FSBS electric guitar, FSS steel-string guitar and the Guitarix cabinets",
+   "sha256": "99d517e7ff24c33af71dd294d765adb3103a37361d516b4de8bc8a8da0ddfc35",
+   "bytes": 98902463,
+   "unpacked_bytes": 110607444,
+   "files": 247,
+   "what": "FreePats FSBS electric, FSS steel-string and Spanish classical guitars, and the Guitarix cabinets",
    "licence": "CC0 1.0; GPL 3+; GPL 2+"
   },
   {

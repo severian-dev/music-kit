@@ -16,7 +16,7 @@ PACKS = {
     "muldjordkit": ("DrumGizmo MuldjordKit, the default rock kit", "CC BY 4.0", ["core/muldjordkit"], []),
     "drskit": ("DrumGizmo DRSKit", "CC BY 4.0", ["core/drskit"], []),
     "avl-drumkits": ("AVL Drumkits: Red Zeppelin", "CC BY-SA", ["quick/avl-drumkits/Red_Zeppelin_4_LV2.sf2", "quick/avl-drumkits/AVL-Drumkits CC-BY-SA License.pdf"], []),
-    "guitars": ("FreePats FSBS electric guitar, FSS steel-string guitar and the Guitarix cabinets", "CC0 1.0; GPL 3+; GPL 2+", ["core/fsbs-direct", "core/freepats-steel", "core/guitarix-cabs"], []),
+    "guitars": ("FreePats FSBS electric, FSS steel-string and Spanish classical guitars, and the Guitarix cabinets", "CC0 1.0; GPL 3+; GPL 2+", ["core/fsbs-direct", "core/freepats-steel", "core/freepats-nylon", "core/guitarix-cabs"], []),
     "black-and-blue-basses": ("Black and Blue Basses", "CC0 1.0", ["core/black-and-blue-basses"], []),
     "surge-xt": ("Surge XT 1.3.4: the synth and its factory patches", "GPL 3", ["core/surge-xt/lib/vst3", "core/surge-xt/share"], ["core/surge-xt/lib/vst3/Surge XT Effects.vst3"]),
     "voices": ("the voices pack: choir breaths, syllables and shouts", "CC0 1.0", ["core/voices"], []),
