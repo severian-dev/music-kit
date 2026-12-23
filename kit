@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""music-kit: write a song as text files, hear it played by an orchestra, a band and synths.
+
+  ./kit setup                     check the system programs, make the Python environment, download the sounds (about 7 GB)
+  ./kit new <name>                start a song: songs/<name>, a copy of the example
+  ./kit check <song>              check a song's files (seconds, plays nothing)
+  ./kit render <song>             play it: writes <song>/out/piece.mp3 and piece.wav
+        --solos <section>         also each instrument of that section on its own
+        --loops                   render as game music: an opening, seamless loops, an ending
+  ./kit fetch [--from <folder>]   download missing sounds only (or take the archives from a folder)
+  ./kit doctor                    check that everything is in place
+  ./kit clean                     empty the cache (the next render starts from scratch)
+
+A song is a folder; give its path or its name under songs/. docs/GUIDE.md explains the files."""
+import hashlib, json, os, shutil, subprocess, sys, time
+
+K = os.path.dirname(os.path.realpath(__file__)); PACKS = os.path.join(K, "packs"); CACHE = os.path.join(K, ".cache"); PY = os.path.join(K, ".venv", "bin", "python")
+NEED = [("fluidsynth", "fluidsynth"), ("ffmpeg", "ffmpeg"), ("gcc", "gcc"), ("lv2file", "lv2file"), ("zstd", "zstd"),
+        ("/usr/share/sounds/sf3/MuseScore_General.sf3", "musescore-general-soundfont"), ("/usr/lib/lv2/gx_amp.lv2/gx_amp.so", "guitarix-lv2")]
+
+
+def die(msg): sys.exit(f"kit: {msg}")
+
+
+def missing():
+    return [pkg for what, pkg in NEED if not (os.path.exists(what) if what.startswith("/") else shutil.which(what))]
+
+
+def system_ok():
+    m = missing()
+    if m: print("These system packages are missing. Install them, then run this again:\n\n  sudo apt install " + " ".join(m) + "\n"); return False
+    return True
+
+
+def venv():
+    if os.path.exists(PY) and subprocess.run([PY, "-c", "import numpy, scipy, soundfile, pyloudnorm, pedalboard, mido"], capture_output=True).returncode == 0: return
+    req = os.path.join(K, "setup", "requirements.txt"); print("making the Python environment (.venv)", flush=True); shutil.rmtree(os.path.join(K, ".venv"), ignore_errors=True)
+    if shutil.which("uv"):
+        subprocess.run(["uv", "venv", "-q", "--python", "3.11", os.path.join(K, ".venv")], check=True); subprocess.run(["uv", "pip", "install", "-q", "--python", PY, "-r", req], check=True)
+    else:
+        if subprocess.run([sys.executable, "-m", "venv", os.path.join(K, ".venv")]).returncode: die("couldn't make the environment: sudo apt install python3-venv, then run this again")
+        subprocess.run([PY, "-m", "pip", "install", "-q", "-r", req], check=True)
+
+
+def manifest(): return json.load(open(os.path.join(K, "setup", "packs.json")))
+
+
+def installed():
+    p = os.path.join(PACKS, "installed.json"); return json.load(open(p)) if os.path.exists(p) else {}
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while b := f.read(1 << 22): h.update(b)
+    return h.hexdigest()
+
+
+def fetch(src=None):
+    M = manifest(); got = installed(); todo = [p for p in M["packs"] if got.get(p["name"]) != p["sha256"]]
+    if not todo: print("sounds: all here"); return
+    need = sum(p["unpacked_bytes"] for p in todo) + max(p["bytes"] for p in todo); free = shutil.disk_usage(K).free
+    if free < need * 1.05: die(f"the sounds need {need / 1e9:.1f} GB free; this disk has {free / 1e9:.1f}")
+    if not src:
+        if not shutil.which("gh"): die("the sounds come from this repository's releases with GitHub's own tool: sudo apt install gh, then gh auth login")
+        if subprocess.run(["gh", "auth", "status"], capture_output=True).returncode: die("sign in to GitHub first: gh auth login")
+    os.makedirs(PACKS, exist_ok=True); dl = os.path.join(CACHE, "download")
+    for i, p in enumerate(todo, 1):
+        print(f"[{i}/{len(todo)}] {p['name']} ({p['bytes'] / 1e6:.0f} MB): {p['what']}", flush=True)
+        if src: f = os.path.join(src, p["file"])
+        else:
+            os.makedirs(dl, exist_ok=True); f = os.path.join(dl, p["file"])
+            if not (os.path.exists(f) and os.path.getsize(f) == p["bytes"]):
+                if subprocess.run(["gh", "release", "download", M["release"], "-R", M["repo"], "-p", p["file"], "-D", dl, "--clobber"]).returncode: die("the download failed; run ./kit fetch again to go on from here")
+        if sha(f) != p["sha256"]:
+            if not src: os.remove(f)
+            die(f"{p['file']} doesn't match its checksum; run ./kit fetch again")
+        z = subprocess.Popen(["zstd", "-dcq", f], stdout=subprocess.PIPE); t = subprocess.run(["tar", "-x", "-C", K, "--no-same-owner"], stdin=z.stdout); z.stdout.close()
+        if t.returncode or z.wait(): die(f"unpacking {p['file']} failed")
+        got[p["name"]] = p["sha256"]; tmp = os.path.join(PACKS, "installed.json.tmp"); json.dump(got, open(tmp, "w"), indent=1); os.replace(tmp, tmp[:-4])
+        if not src: os.remove(f)
+    print("sounds: all here")
+
+
+def doctor():
+    ok = system_ok(); bad = [p["name"] for p in manifest()["packs"] if installed().get(p["name"]) != p["sha256"]]
+    if bad: ok = False; print("sounds missing:", ", ".join(bad), "(./kit fetch)")
+    if not os.path.exists(PY): ok = False; print("the Python environment is missing (./kit setup)")
+    elif not bad:
+        r = subprocess.run([PY, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import render_song, packs4 as K; K.surge_plugin()", os.path.join(K, "engine")], capture_output=True, text=True, env=env())
+        if r.returncode: ok = False; print("the engine doesn't start:\n" + r.stderr[-1500:])
+        r = subprocess.run([os.path.join(PACKS, "tools", "bin", "sfizz_render"), "--help"], capture_output=True, text=True)
+        if r.returncode not in (0, 1): ok = False; print("the sampler doesn't start (it needs a 64-bit Intel or AMD Linux, Ubuntu 22.04 or later):", r.stderr[-300:])
+    print("ready" if ok else "not ready yet"); return ok
+
+
+def env():
+    e = {**os.environ, "P4_MIXCACHE": os.path.join(CACHE, "songs"), "P4_TMP": os.path.join(CACHE, "tmp"), "P4_CAL_FROZEN": "1", "KIT_PACKS": PACKS}
+    os.makedirs(e["P4_MIXCACHE"], exist_ok=True); os.makedirs(e["P4_TMP"], exist_ok=True); return e
+
+
+def song(name):
+    for p in (name, os.path.join(K, "songs", name)):
+        if os.path.exists(os.path.join(p, "piece.json")): return os.path.abspath(p)
+    die(f"no song at {name}: it needs a folder with a piece.json (./kit new {os.path.basename(name)} starts one)")
+
+
+def new(name):
+    d = os.path.join(K, "songs", name) if os.sep not in name else os.path.abspath(name)
+    if os.path.exists(d): die(f"{d} is already there")
+    shutil.copytree(os.path.join(K, "songs", "example"), d, ignore=shutil.ignore_patterns("out*")); p = os.path.join(d, "piece.json"); s = open(p).read()
+    open(p, "w").write(s.replace('"title": "Example"', f'"title": {json.dumps(os.path.basename(d))}')); print(f"{d}: a copy of the example. Change the files, then ./kit render {name}")
+
+
+def engine(args, log=None):
+    cmd = [PY, os.path.join(K, "engine", "render_song.py"), *args]
+    if not os.path.exists(PY): die("not set up yet: ./kit setup")
+    if not log: return subprocess.run(cmd, env=env()).returncode
+    with open(log, "w") as f: return subprocess.run(cmd, env=env(), stdout=f, stderr=subprocess.STDOUT).returncode
+
+
+def check(name, loops):
+    d = song(name); t = os.path.join(CACHE, "check"); os.makedirs(t, exist_ok=True)
+    return engine([d, t, "--check"] + ([] if loops else ["--linear"]))
+
+
+def render(name, loops, solos):
+    d = song(name)
+    if check(name, loops): die("fix the errors above, then render again")
+    new_, out, prev = (os.path.join(d, x) for x in ("out-new", "out", "out-prev")); shutil.rmtree(new_, ignore_errors=True); os.makedirs(new_); t0 = time.time()
+    print("rendering: about half a minute to a minute for each new bar; what you didn't change comes from the cache", flush=True)
+    log = os.path.join(d, "render.log"); rc = engine([d, new_] + ([] if loops else ["--linear"]) + (["--solos"] + ([solos] if solos is not True else []) if solos else []), log)
+    if rc: shutil.rmtree(new_, ignore_errors=True); print(open(log).read()[-2500:]); die(f"the render failed; the whole log is {log}")
+    shutil.rmtree(prev, ignore_errors=True)
+    if os.path.exists(out): os.replace(out, prev)
+    os.replace(new_, out); print(f"done in {(time.time() - t0) / 60:.1f} minutes: {out}/{'preview.mp3' if loops else 'piece.mp3'} (the render before is in out-prev)")
+
+
+def main():
+    a = sys.argv[1:]; cmd = a[0] if a else ""; rest = [x for x in a[1:]]; loops = "--loops" in rest; solos = None
+    if "--solos" in rest:
+        i = rest.index("--solos"); solos = rest[i + 1] if i + 1 < len(rest) and not rest[i + 1].startswith("-") else True; rest = rest[:i] + rest[i + (2 if solos is not True else 1):]
+        if solos is True and not loops: die("--solos needs a section's name")
+    pos = [x for x in rest if not x.startswith("--")]; bad = [x for x in rest if x.startswith("--") and x not in ("--loops", "--from")]
+    if bad: die(f"no option {bad[0]}; ./kit lists them")
+    if cmd == "setup":
+        if not system_ok(): sys.exit(1)
+        venv(); fetch(pos[0] if "--from" in rest and pos else None); sys.exit(0 if doctor() else 1)
+    if cmd == "fetch":
+        if not shutil.which("zstd"): system_ok(); sys.exit(1)
+        return fetch(pos[0] if "--from" in rest and pos else None)
+    if cmd == "doctor": sys.exit(0 if doctor() else 1)
+    if cmd == "clean":
+        for x in ("songs", "tmp", "check", "download"): shutil.rmtree(os.path.join(CACHE, x), ignore_errors=True)
+        return print("cache emptied")
+    if cmd in ("new", "check", "render") and len(pos) != 1: die(f"./kit {cmd} <song>")
+    if cmd == "new": return new(pos[0])
+    if cmd == "check": sys.exit(check(pos[0], loops))
+    if cmd == "render": return render(pos[0], loops, solos)
+    print(__doc__); sys.exit(0 if cmd in ("", "help", "-h", "--help") else 2)
+
+
+if __name__ == "__main__": main()

@@ -1,0 +1,19 @@
+{
+ "title": "Example",
+ "bpm": 90,
+ "beats_per_bar": 4,
+ "key": "D minor",
+ "opening": {
+  "bars": 1,
+  "kit": "power",
+  "chords": ["N"],
+  "notes": [
+   ["vc", "D2", 1, 1, 4, 0.35, "cresc", "legato"],
+   ["cb", "D2", 1, 1, 4, 0.3, "cresc", "trem"],
+   ["timp", "A2", 1, 4.5, 0.5, 0.6, "accent", "legato"]
+  ],
+  "drums": [
+   ["riser1", 1, 1, 0.5]
+  ]
+ }
+}

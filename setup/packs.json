@@ -1,0 +1,146 @@
+{
+ "release": "packs-1",
+ "repo": "severian-dev/music-kit",
+ "packs": [
+  {
+   "name": "tools",
+   "file": "music-kit-tools.tar.zst",
+   "sha256": "7de4c3ab455a66065135e4bde923b4fc297665e805b8b7f829977ec79615b9e0",
+   "bytes": 1084856,
+   "unpacked_bytes": 2820168,
+   "files": 2,
+   "what": "the sampler (sfizz_render) and the amp host (gxhost)",
+   "licence": "BSD 2-Clause; the kit's own"
+  },
+  {
+   "name": "sso",
+   "file": "music-kit-sso.tar.zst",
+   "sha256": "10d647b9a5f6b6f170a0215acc89724e920ca032c91bd06ec05eee6f4f44ce36",
+   "bytes": 1377461161,
+   "unpacked_bytes": 1481120185,
+   "files": 3828,
+   "what": "Sonatina Symphonic Orchestra 4.0: strings, winds, brass, mallets, harp, choir",
+   "licence": "CC Sampling Plus 1.0"
+  },
+  {
+   "name": "vsco2ce",
+   "file": "music-kit-vsco2ce.tar.zst",
+   "sha256": "062ef02bf25fcb9bff6197831cebf74219f4c2ad8f12339b19173143da09defe",
+   "bytes": 1133104158,
+   "unpacked_bytes": 1713332914,
+   "files": 1991,
+   "what": "VSCO 2 Community Edition: orchestra attacks and percussion",
+   "licence": "CC0 1.0"
+  },
+  {
+   "name": "big-rusty-drums",
+   "file": "music-kit-big-rusty-drums.tar.zst",
+   "sha256": "fb6a98cf70ed3561d8560bc75366b68dc66127230019acbf3411c599a017c059",
+   "bytes": 614686551,
+   "unpacked_bytes": 730921316,
+   "files": 4872,
+   "what": "Big Rusty Drums",
+   "licence": "CC0 1.0"
+  },
+  {
+   "name": "virtuosity-drums",
+   "file": "music-kit-virtuosity-drums.tar.zst",
+   "sha256": "9104bb30d3eafb4fe4d028f9a85b8c1179cdf8439447be6d9c9c0163bb29ead5",
+   "bytes": 1214900809,
+   "unpacked_bytes": 1488795336,
+   "files": 5358,
+   "what": "Virtuosity Drums",
+   "licence": "CC0 1.0"
+  },
+  {
+   "name": "muldjordkit",
+   "file": "music-kit-muldjordkit.tar.zst",
+   "sha256": "292e2e15b39ff9a6e0e46155c804915cb7e68038c80518b9f00ce7adae7cfc5b",
+   "bytes": 347898006,
+   "unpacked_bytes": 347324280,
+   "files": 4185,
+   "what": "DrumGizmo MuldjordKit, the default rock kit",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "name": "drskit",
+   "file": "music-kit-drskit.tar.zst",
+   "sha256": "cf19285d44787f229c452689a167ccd0c47ff04cb4b2db455bc43c87ee0770be",
+   "bytes": 756457583,
+   "unpacked_bytes": 754331579,
+   "files": 6245,
+   "what": "DrumGizmo DRSKit",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "name": "avl-drumkits",
+   "file": "music-kit-avl-drumkits.tar.zst",
+   "sha256": "bb854c810fd0fb59987afe17616dedc3a3a3f3b3ec95c11bb614c2a528da4708",
+   "bytes": 16430227,
+   "unpacked_bytes": 26784662,
+   "files": 2,
+   "what": "AVL Drumkits: Red Zeppelin",
+   "licence": "CC BY-SA"
+  },
+  {
+   "name": "guitars",
+   "file": "music-kit-guitars.tar.zst",
+   "sha256": "1def6f0b6c3b445e859adad999899201f3f66e9711d5a23ad7045d8778d9b786",
+   "bytes": 94137902,
+   "unpacked_bytes": 105309376,
+   "files": 195,
+   "what": "FreePats FSBS electric guitar, FSS steel-string guitar and the Guitarix cabinets",
+   "licence": "CC0 1.0; GPL 3+; GPL 2+"
+  },
+  {
+   "name": "black-and-blue-basses",
+   "file": "music-kit-black-and-blue-basses.tar.zst",
+   "sha256": "37b4776d7a012a2792ec2f435889f7adfda610f407a7f912807128d2433f43d9",
+   "bytes": 1003104049,
+   "unpacked_bytes": 1134211777,
+   "files": 2312,
+   "what": "Black and Blue Basses",
+   "licence": "CC0 1.0"
+  },
+  {
+   "name": "surge-xt",
+   "file": "music-kit-surge-xt.tar.zst",
+   "sha256": "a43588b06defa6063c2c0efc6a4f1b18b4e555c050654a353946e89114b262bb",
+   "bytes": 204193805,
+   "unpacked_bytes": 417534700,
+   "files": 4572,
+   "what": "Surge XT 1.3.4: the synth and its factory patches",
+   "licence": "GPL 3"
+  },
+  {
+   "name": "voices",
+   "file": "music-kit-voices.tar.zst",
+   "sha256": "495cd44664c57064aac69733da4dee638241c9fcfb74868a957644f52cd1723f",
+   "bytes": 89879136,
+   "unpacked_bytes": 108335348,
+   "files": 543,
+   "what": "the voices pack: choir breaths, syllables and shouts",
+   "licence": "CC0 1.0"
+  },
+  {
+   "name": "gaps5",
+   "file": "music-kit-gaps5.tar.zst",
+   "sha256": "5546c44142b398dd2a51c0e63085e26d739e78b303c1890d0657c5f53b974e4c",
+   "bytes": 292771794,
+   "unpacked_bytes": 294305238,
+   "files": 676,
+   "what": "nylon guitar, solo strings, hand and ensemble percussion",
+   "licence": "CC0 1.0; free for any use"
+  },
+  {
+   "name": "audition",
+   "file": "music-kit-audition.tar.zst",
+   "sha256": "5065aa301d63701fabeccc613a85a028a109bfd47210d4366161b75623fa6997",
+   "bytes": 49527042,
+   "unpacked_bytes": 58212258,
+   "files": 586,
+   "what": "a short clip of every sound (packs/audition)",
+   "licence": "as the sounds"
+  }
+ ]
+}

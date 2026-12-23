@@ -1,0 +1,9 @@
+packs/
+.cache/
+.venv/
+__pycache__/
+*.so
+/songs/*/out*/
+/songs/*/render.log
+.envrc
+.direnv/

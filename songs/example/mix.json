@@ -1,0 +1,16 @@
+{
+ "version": 5,
+ "notes": "a hall for the orchestra, the kit tightened and dipping the band, a clip and a true-peak limiter on the master",
+ "buses": {"hall": {"type": "reverb", "kind": "hall", "decay_s": 2.6, "predelay_ms": 25, "hp_hz": 250, "return_db": -3}},
+ "groups": {
+  "strings": {"members": ["vln1", "vln2", "vla", "vc", "cb"], "sends": {"hall": -16}, "fx": [{"type": "compress", "threshold_db": -28, "ratio": 2, "attack_ms": 20, "release_ms": 200, "makeup_db": 1}]}
+ },
+ "parts": {
+  "lgtr": {"eq": [{"type": "highpass", "hz": 120}, {"type": "peak", "hz": 2600, "db": -2, "q": 1.2}], "sends": {"hall": -24}},
+  "hn": {"sends": {"hall": -14}},
+  "kit": {"fx": [{"type": "transient", "attack_db": 2}, {"type": "compress", "threshold_db": -26, "ratio": 4, "attack_ms": 5, "release_ms": 90, "makeup_db": 3, "mix": 0.35}]}
+ },
+ "sidechains": [{"from": "hit:kick", "to": ["bass", "group:strings"], "depth_db": 2, "release_ms": 180, "band": [40, 400]}],
+ "master": {"fx": [{"type": "clip", "ceiling_db": -2.5, "softness": 0.5}], "limiter": {"ceiling_db": -1, "true_peak": true}, "target_lufs": -10},
+ "sections": {"verse": {"rides": {"hn": [[1, 0], [4, 0], [4.5, 2], [5, 0]]}}}
+}

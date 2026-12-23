@@ -1,0 +1,31 @@
+{
+ "name": "ending",
+ "use": "the last chord, left to ring",
+ "bars": 4,
+ "kit": "power",
+ "chords": ["D5", "N", "N", "N"],
+ "notes": [
+  ["rgtr", "D3", 1, 1, 6, 0.9, "accent"],
+  ["rgtr", "A3", 1, 1, 6, 0.9, "accent"],
+  ["lgtr", "D5", 1, 1, 8, 0.8, "dim"],
+  ["hn", "D3", 1, 1, 6, 0.85, "dim", "marc-long"],
+  ["hn", "A3", 1, 1, 6, 0.85, "dim", "marc-long"],
+  ["tbn", "D3", 1, 1, 4, 0.85, "dim", "marc-long"],
+  ["tuba", "D2", 1, 1, 4, 0.8, "dim", "marc-long"],
+  ["vln1", "D5", 1, 1, 8, 0.7, "dim"],
+  ["vln2", "A4", 1, 1, 8, 0.65, "dim"],
+  ["vla", "D4", 1, 1, 8, 0.6, "dim"],
+  ["vc", "D2", 1, 1, 8, 0.7, "dim"],
+  ["cb", "D2", 1, 1, 8, 0.7, "dim"],
+  ["bass", "D2", 1, 1, 4, 0.85],
+  ["timp", "D2", 1, 1, 1, 0.95, "accent"],
+  ["piano", "D2", 1, 1, 8, 0.7],
+  ["piano", "D3", 1, 1, 8, 0.6]
+ ],
+ "drums": [
+  ["crash", 1, 1, 0.95],
+  ["kick", 1, 1, 1.0],
+  ["floortom", 1, 1, 0.9],
+  ["crash2", 1, 1, 0.8]
+ ]
+}
